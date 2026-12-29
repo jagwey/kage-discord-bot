@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import { changelogYukle, guncellemeKartiOlustur, kageDevKontrolEtVeDuyur } from '../services/kageDevServisi.js';
+import { sunucuAyarGetir } from '../services/veritabaniServisi.js';
 
 export const data = new SlashCommandBuilder()
   .setName('guncelleme')
@@ -12,6 +13,13 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction) {
+  if (sunucuAyarGetir(interaction.guildId)?.sunucuTuru === 'torimon') {
+    return interaction.reply({
+      content: '`/guncelleme` Kage-95\'e özel bir komut. Torimon sunucusunda Kage güncelleme notları gösterilmez ve duyurulmaz.',
+      flags: MessageFlags.Ephemeral
+    });
+  }
+
   const kanalaDuyur = interaction.options.getBoolean('kanala_duyur');
 
   if (kanalaDuyur) {

@@ -9,6 +9,7 @@ import {
 } from 'discord.js';
 import { TEMA, kageEmbed } from '../config/tema.js';
 import { kageMimarisiInsaEt, sunucuDurumunuCikar } from '../services/sunucuMimarisiServisi.js';
+import { sunucuAyarGetir } from '../services/veritabaniServisi.js';
 
 export const data = new SlashCommandBuilder()
   .setName('sunucu-kur')
@@ -33,6 +34,11 @@ const liste = (dizi, en = 6) => dizi.length
 
 export async function execute(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  if (sunucuAyarGetir(interaction.guildId)?.sunucuTuru === 'torimon') {
+    return interaction.editReply({
+      content: 'Bu sunucu Torimon sunucusu olarak ayarlı, Kage kurulumu yapılmadı. Bunun yerine `/torimon-kurulum` komutunu kullan.'
+    });
+  }
   const guild = interaction.guild;
   const mod = interaction.options.getString('mod') || 'kur';
   const tema = interaction.options.getString('ai-tema') || '';

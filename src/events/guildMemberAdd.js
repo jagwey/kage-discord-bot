@@ -12,6 +12,8 @@ export const name = Events.GuildMemberAdd;
 export async function execute(member) {
   const guild = member.guild;
   const ayarlar = sunucuAyarGetir(guild.id);
+  // Torimon sunucusunda Kage rolü, karşılaması ve istatistiği çalışmaz.
+  if (ayarlar?.sunucuTuru === 'torimon') return;
   if (!member.user.bot) katilimKaydet(guild.id);
 
   // 1. Kayıtsız (Ronin) veya Otomatik Rol Atama

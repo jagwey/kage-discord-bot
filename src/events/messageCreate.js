@@ -169,6 +169,8 @@ async function tumStickerlariGonder(message) {
 export async function execute(message) {
   // Botları ve DM'leri yoksay
   if (message.author.bot || !message.guild) return;
+  // Torimon sunucusunda hiçbir Kage kancası (AI, XP, Ryo, baskın, araya girme) çalışmaz.
+  if (sunucuAyarGetir(message.guild.id)?.sunucuTuru === 'torimon') return;
 
   // WhatsApp köprü kanalı: personel yanıtı Cloud API'ye gider. Ekonomi ve Kage sohbeti burada çalışmaz.
   if (kopruMesajiMi(message.channelId)) {

@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { TEMA, kageEmbed, rastgeleSlogan } from '../config/tema.js';
+import { sunucuAyarGetir } from './veritabaniServisi.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -164,6 +165,8 @@ export async function kageDevKontrolEtVeDuyur(client, force = false) {
 
     for (const guild of guilds) {
       if (!guild) continue;
+      // Torimon sunucusuna Kage kanalı veya changelog gitmez.
+      if (sunucuAyarGetir(guild.id)?.sunucuTuru === 'torimon') continue;
 
       const kanal = await kageDevKanaliniBulVeyaOlustur(guild);
       if (!kanal || !kanal.isTextBased()) continue;
