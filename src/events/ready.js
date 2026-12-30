@@ -13,27 +13,40 @@ export const once = true;
 let komutSyncZamanlayici = null;
 let komutSyncCalisiyor = false;
 
-async function komutlariEslestir(client) {
-  const komutlar = client.commands.map(cmd => cmd.data.toJSON());
-  const guildId = process.env.GUILD_ID;
-  const otomatikGuildId = !guildId && client.guilds.cache.size === 1
-    ? client.guilds.cache.first().id
-    : null;
-  const hedefGuildId = guildId || otomatikGuildId;
+export async function komutlariEslestir(client) {
+  const sunucular = [...client.guilds.cache.values()];
+  const guildId = process.env.GUILD_ID?.trim();
 
-  if (hedefGuildId) {
-    const guild = client.guilds.cache.get(hedefGuildId);
-    if (!guild) {
-      console.warn(`[Kage] GUILD_ID=${hedefGuildId} botun bağlı olduğu sunucular arasında bulunamadı.`);
-      return;
-    }
-    await client.application.commands.set(komutlar, hedefGuildId);
-    console.log(`[Kage] ${komutlar.length} komut "${guild.name}" sunucusuna yüklendi.`);
+  if (sunucular.length === 0) {
+    console.warn('[Kage] Komutları eşitlemek için bağlı sunucu bulunamadı.');
     return;
   }
 
-  await client.application.commands.set(komutlar);
-  console.log(`[Kage] ${komutlar.length} komut global olarak eşitlendi.`);
+  const komutlar = client.commands.map(cmd => cmd.data.toJSON());
+  if (sunucular.length > 10) {
+    await client.application.commands.set(komutlar);
+    console.log(`[Kage] ${komutlar.length} komut global olarak eşitlendi.`);
+    return;
+  }
+
+  if (guildId && !client.guilds.cache.has(guildId)) {
+    console.warn(`[Kage] GUILD_ID=${guildId} botun bağlı olduğu sunucular arasında bulunamadı. Bağlı sunucularda eşitleme sürüyor.`);
+  }
+
+  let basarili = 0;
+  const hatalar = [];
+  for (const guild of sunucular) {
+    try {
+      await client.application.commands.set(komutlar, guild.id);
+      basarili++;
+      console.log(`[Kage] ${komutlar.length} komut "${guild.name}" sunucusuna yüklendi.`);
+    } catch (err) {
+      hatalar.push(err);
+      console.error(`[Kage] "${guild.name}" sunucusuna komutlar yüklenemedi:`, err?.message ?? err);
+    }
+  }
+
+  if (basarili === 0) throw hatalar[0];
 }
 
 /**
