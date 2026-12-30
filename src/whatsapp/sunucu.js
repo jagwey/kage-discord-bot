@@ -93,7 +93,8 @@ export async function gelenMesajiIsle(mesaj, ctx) {
   if (kopruGelen?.id) ctx.bag.kopruMesajKaydet(kopruGelen.id, waId, ctx.simdi());
 
   const yanitVeAyna = async (metin, discordAd = bagli?.discordAd) => {
-    const alici = { kimlik: waId, grupId: grupId && ctx.grupAcik ? grupId : null };
+    const gonderKimlik = (bagli && bagli.waId) ? String(bagli.waId) : waId;
+    const alici = { kimlik: gonderKimlik, grupId: grupId && ctx.grupAcik ? grupId : null };
     await ctx.gonder({ alici, metin, env: ctx.env, istek: ctx.istek, simdi: ctx.simdi() });
     const ayna = await ctx.kopruYaz({
       icerik: kopruMetni({ yon: 'giden', discordAd, maske, metin }),
