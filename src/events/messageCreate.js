@@ -16,6 +16,7 @@ import { modelKoduCozumle, DESTEKLENEN_MODELLER, gorselAnalizEt, motorEtiketi } 
 import { golgeGozMesajIsle } from '../services/golgeGozServisi.js';
 import { mesajSay } from '../services/toplulukServisi.js';
 import { kisaKomutuIsle, komutNiyetiniIsle } from '../services/komutNiyetServisi.js';
+import { lunaxKanalMesajiIsle } from '../services/lunaxKanalServisi.js';
 import { kopruMesajiMi, personelKopruYaniti } from '../whatsapp/personel.js';
 
 export const name = Events.MessageCreate;
@@ -169,8 +170,11 @@ async function tumStickerlariGonder(message) {
 export async function execute(message) {
   // Botları ve DM'leri yoksay
   if (message.author.bot || !message.guild) return;
+  const sunucuAyari = sunucuAyarGetir(message.guild.id);
+  // Özel #lunax kanalı: yalnız Discord yönetim emirleri. Kage kancaları burada da çalışmaz.
+  if (sunucuAyari?.lunaxKanalId && message.channelId === sunucuAyari.lunaxKanalId) return lunaxKanalMesajiIsle(message);
   // Torimon sunucusunda hiçbir Kage kancası (AI, XP, Ryo, baskın, araya girme) çalışmaz.
-  if (sunucuAyarGetir(message.guild.id)?.sunucuTuru === 'torimon') return;
+  if (sunucuAyari?.sunucuTuru === 'torimon') return;
 
   // WhatsApp köprü kanalı: personel yanıtı Cloud API'ye gider. Ekonomi ve Kage sohbeti burada çalışmaz.
   if (kopruMesajiMi(message.channelId)) {

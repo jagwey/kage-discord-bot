@@ -1,6 +1,7 @@
 import { Events, MessageFlags } from 'discord.js';
 import { onayButonuMu, onayButonunuIsle } from '../services/ai/onayServisi.js';
 import { komutNiyetButonuMu, komutNiyetButonunuIsle } from '../services/komutNiyetServisi.js';
+import { lunaxOnayButonuMu, lunaxOnayButonunuIsle } from '../services/lunaxKanalServisi.js';
 import { TEMA, kageEmbed } from '../config/tema.js';
 import { gecisButonuMu, gecisButonunuIsle } from '../config/panel.js';
 import { ryoEkle } from '../services/ekonomiServisi.js';
@@ -45,6 +46,7 @@ export async function execute(interaction) {
   if (interaction.isButton()) {
     if (onayButonuMu(interaction.customId)) return onayButonunuIsle(interaction);
     if (komutNiyetButonuMu(interaction.customId)) return komutNiyetButonunuIsle(interaction);
+    if (lunaxOnayButonuMu(interaction.customId)) return lunaxOnayButonunuIsle(interaction);
     if (gecisButonuMu(interaction.customId)) {
       try {
         return await gecisButonunuIsle(interaction);

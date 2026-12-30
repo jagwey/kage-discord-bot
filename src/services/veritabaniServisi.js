@@ -45,6 +45,9 @@ export function sunucuAyarGetir(guildId) {
       aiMod: process.env.AI_RESTRICT_MODE || 'sadece_rol'
     };
   }
+  // Eski kayıtlarda bu alanlar yoktur; mevcut değerlere dokunmadan tamamlanır.
+  ayarlarOnbellegi[guildId].lunaxKanalId ??= null;
+  ayarlarOnbellegi[guildId].lunaxYetkiliIds ??= [];
   return ayarlarOnbellegi[guildId];
 }
 

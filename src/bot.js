@@ -144,6 +144,7 @@ if (fs.existsSync(eventsPath)) {
 // 3. Bulut Sunucuları ve Webhook Entegrasyonu İçin HTTP API Sunucusu
 import http from 'http';
 import { anlikMangaDuyur, anlikBolumDuyur, anlikDuyuruDuyur, anlikRolGuncelle } from './services/duyuruServisi.js';
+import { lunaxAdminSunucusunuBaslat } from './services/lunaxAdminServisi.js';
 
 const PORT = process.env.PORT || 3000;
 let WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
@@ -339,6 +340,9 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '0.0.0.0', () => {
   console.log(`[HTTP API] Entegrasyon ve canlılık sunucusu 0.0.0.0:${PORT} portunda dinlemede.`);
 });
+
+// Lunax yönetim API'si ayrı bir sunucudur: yalnız 127.0.0.1, token yoksa açılmaz.
+lunaxAdminSunucusunuBaslat(client);
 
 // Render free plan 15 dk gelen HTTP trafiği yoksa servisi uyutur; Gateway bağlantısı sayılmaz.
 const disAdres = process.env.RENDER_EXTERNAL_URL;
